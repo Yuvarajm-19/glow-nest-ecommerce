@@ -22,3 +22,12 @@
 cd ecommerce-backend
 npm install
 npm run dev
+```
+### Frontend
+```bash
+cd ecommerce-frontend
+npm install
+npm run dev
+```
+-Create .env files as required (not committed).
+
