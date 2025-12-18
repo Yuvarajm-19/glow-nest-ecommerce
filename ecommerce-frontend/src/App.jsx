@@ -15,10 +15,16 @@ import Profile from "./pages/Profile";
 import AddressBook from "./pages/AddressBook";
 
 import AdminLayout from "./components/admin/AdminLayout";
+
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminUsers from "./pages/admin/AdminUsers";
 import AdminOrders from "./pages/admin/AdminOrders";
+import AddProduct from "./pages/admin/AddProduct";
+import EditProduct from "./pages/admin/EditProduct";
+import AdminProducts from "./pages/admin/AdminProducts";
 
 import { PrivateRoute, AdminRoute } from "./routes/ProtectedRoute";
+
 
 function App() {
   return (
@@ -88,9 +94,8 @@ function App() {
             }
           />
 
-          {/* Admin routes */}
-          
-          <Route
+          {/* ✅ ADMIN ROUTES */}
+<Route
   path="/admin"
   element={
     <AdminRoute>
@@ -99,8 +104,14 @@ function App() {
   }
 >
   <Route index element={<AdminDashboard />} />
+  <Route path="products" element={<AdminProducts />} />   {/* ✅ ADD */}
+  <Route path="products/:id/edit" element={<EditProduct />} />
   <Route path="orders" element={<AdminOrders />} />
+  <Route path="users" element={<AdminUsers />} />
+  <Route path="add-product" element={<AddProduct />} />
 </Route>
+
+
 
         </Routes>
       </BrowserRouter>

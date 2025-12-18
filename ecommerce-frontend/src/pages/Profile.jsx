@@ -1,111 +1,69 @@
-import { useEffect, useState } from "react";
 import {
   Box,
   Typography,
-  TextField,
+  Paper,
   Button,
-  Divider
+  Divider,
+  Stack
 } from "@mui/material";
-import api from "../api/api";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 export default function Profile() {
-  const [user, setUser] = useState(null);
-  const [name, setName] = useState("");
-  const [password, setPassword] = useState("");
-
-  useEffect(() => {
-    api.get("/auth/me").then((res) => {
-      setUser(res.data);
-      setName(res.data.name);
-    });
-  }, []);
-
-  const updateProfile = async () => {
-    await api.put("/auth/update-profile", { name });
-    alert("Profile updated");
-  };
-
-  const changePassword = async () => {
-    await api.put("/auth/change-password", { password });
-    alert("Password updated");
-    setPassword("");
-  };
-
-  if (!user) return null;
+  const { user, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   return (
-    <Box sx={{ maxWidth: 600, mx: "auto", p: 4 }}>
+    <Box sx={{ p: 4, maxWidth: 600, mx: "auto" }}>
+      {/* HEADER */}
       <Typography variant="h4" gutterBottom>
-        Profile Settings
+        My Profile
       </Typography>
 
-      <Typography color="text.secondary" gutterBottom>
-        Manage your account details
-      </Typography>
+      {/* USER CARD */}
+      <Paper sx={{ p: 3, mb: 4 }}>
+        <Typography variant="h6">
+          {user?.name}
+        </Typography>
 
-      <Divider sx={{ my: 3 }} />
+        <Typography color="text.secondary">
+          {user?.email}
+        </Typography>
+      </Paper>
 
-      {/* BASIC INFO */}
-      <Typography variant="h6" gutterBottom>
-        Personal Information
-      </Typography>
+      {/* ACCOUNT ACTIONS */}
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h6" gutterBottom>
+          Account Settings
+        </Typography>
 
-      <TextField
-        fullWidth
-        label="Full Name"
-        margin="normal"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+        <Divider sx={{ mb: 2 }} />
 
-      <TextField
-        fullWidth
-        label="Email"
-        margin="normal"
-        value={user.email}
-        disabled
-      />
+        <Stack spacing={2}>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("/addresses")}
+          >
+            Manage Addresses
+          </Button>
 
-      <Button
-        variant="contained"
-        sx={{ mt: 2 }}
-        onClick={updateProfile}
-      >
-        Save Changes
-      </Button>
-<Button
-  variant="outlined"
-  sx={{ mt: 3 }}
-  onClick={() => navigate("/addresses")}
->
-  Manage Addresses
-</Button>
+          <Button
+            variant="outlined"
+            onClick={() => navigate("/orders")}
+          >
+            View Orders
+          </Button>
 
-      <Divider sx={{ my: 4 }} />
-
-      {/* PASSWORD */}
-      <Typography variant="h6" gutterBottom>
-        Change Password
-      </Typography>
-
-      <TextField
-        fullWidth
-        type="password"
-        label="New Password"
-        margin="normal"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-
-      <Button
-        variant="outlined"
-        sx={{ mt: 2 }}
-        onClick={changePassword}
-        disabled={!password}
-      >
-        Update Password
-      </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={logout}
+          >
+            Logout
+          </Button>
+        </Stack>
+      </Paper>
     </Box>
   );
 }

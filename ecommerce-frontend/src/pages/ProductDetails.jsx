@@ -4,15 +4,21 @@ import {
   Grid,
   Typography,
   Button,
-  Divider
+  Paper,
+  Divider,
+  Snackbar
 } from "@mui/material";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { addToCart } from "../api/cartApi";
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
+
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     api.get(`/products/${id}`).then((res) => {
@@ -20,27 +26,39 @@ export default function ProductDetails() {
     });
   }, [id]);
 
-  if (!product) return null;
-
-  const addToCart = async () => {
-    await api.post("/cart/add", {
-      productId: product._id,
-      quantity
-    });
-    alert("Added to bag");
+  const handleAddToCart = async () => {
+    try {
+      await addToCart(product._id, quantity);
+      setOpen(true);
+    } catch (err) {
+      navigate("/login");
+    }
   };
 
+  if (!product) {
+    return (
+      <Box textAlign="center" py={8}>
+        <Typography>Loading product...</Typography>
+      </Box>
+    );
+  }
+
   return (
-    <Box sx={{ maxWidth: 1100, mx: "auto", p: 4 }}>
-      <Grid container spacing={6}>
+    <Box sx={{ p: 4 }}>
+      <Grid container spacing={5}>
         {/* IMAGE */}
         <Grid item xs={12} md={6}>
-          <img
-            src={product.image}
-            alt={product.name}
-            width="100%"
-            style={{ borderRadius: 16 }}
-          />
+          <Paper elevation={0} sx={{ p: 2 }}>
+            <img
+              src={product.image}
+              alt={product.name}
+              style={{
+                width: "100%",
+                borderRadius: 12,
+                objectFit: "cover"
+              }}
+            />
+          </Paper>
         </Grid>
 
         {/* DETAILS */}
@@ -49,11 +67,7 @@ export default function ProductDetails() {
             {product.name}
           </Typography>
 
-          <Typography
-            variant="h5"
-            color="primary"
-            gutterBottom
-          >
+          <Typography variant="h6" color="primary" gutterBottom>
             ₹{product.price}
           </Typography>
 
@@ -61,24 +75,26 @@ export default function ProductDetails() {
             {product.description}
           </Typography>
 
-          {/* Quantity */}
+          {/* QUANTITY */}
           <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
             <Button
               variant="outlined"
               onClick={() =>
-                setQuantity(Math.max(1, quantity - 1))
+                setQuantity((q) => Math.max(1, q - 1))
               }
             >
               −
             </Button>
 
-            <Typography sx={{ mt: 1 }}>
+            <Typography
+              sx={{ px: 2, display: "flex", alignItems: "center" }}
+            >
               {quantity}
             </Typography>
 
             <Button
               variant="outlined"
-              onClick={() => setQuantity(quantity + 1)}
+              onClick={() => setQuantity((q) => q + 1)}
             >
               +
             </Button>
@@ -88,38 +104,52 @@ export default function ProductDetails() {
             variant="contained"
             size="large"
             fullWidth
-            onClick={addToCart}
+            disabled={product.stock === 0}
+            onClick={handleAddToCart}
           >
-            Add to Bag
+            {product.stock === 0 ? "Out of Stock" : "Add to Bag"}
           </Button>
+
+          {/* TRUST BADGES */}
+          <Box sx={{ mt: 3 }}>
+            <Typography variant="caption">
+              🌿 100% Natural • 🧼 Handmade • 🐰 Cruelty-Free
+            </Typography>
+          </Box>
         </Grid>
       </Grid>
 
-      {/* BEAUTY INFO */}
-      <Divider sx={{ my: 6 }} />
+      {/* EXTRA INFO */}
+      <Divider sx={{ my: 5 }} />
 
       <Grid container spacing={4}>
-        <Grid item xs={12} md={4}>
-          <Typography variant="h6">🌿 Ingredients</Typography>
+        <Grid item xs={12} md={6}>
+          <Typography variant="h6" gutterBottom>
+            Ingredients
+          </Typography>
           <Typography color="text.secondary">
-            Aloe Vera, Coconut Oil, Shea Butter
+            Aloe Vera, Coconut Oil, Shea Butter, Essential Oils
           </Typography>
         </Grid>
 
-        <Grid item xs={12} md={4}>
-          <Typography variant="h6">🧴 How to Use</Typography>
-          <Typography color="text.secondary">
-            Apply gently on clean skin twice daily.
+        <Grid item xs={12} md={6}>
+          <Typography variant="h6" gutterBottom>
+            How to Use
           </Typography>
-        </Grid>
-
-        <Grid item xs={12} md={4}>
-          <Typography variant="h6">✨ Why You’ll Love It</Typography>
           <Typography color="text.secondary">
-            100% natural, handmade, cruelty-free.
+            Apply a small amount to clean skin and gently massage
+            until absorbed. Use daily for best results.
           </Typography>
         </Grid>
       </Grid>
+
+      {/* SUCCESS SNACKBAR */}
+      <Snackbar
+        open={open}
+        autoHideDuration={2000}
+        onClose={() => setOpen(false)}
+        message="Added to your beauty bag 🌸"
+      />
     </Box>
   );
 }

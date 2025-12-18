@@ -4,15 +4,35 @@ const router = express.Router();
 const {
   getProducts,
   getProductById,
-  createProduct
+  createProduct,
+  updateProduct,
+  deleteProduct
 } = require("../controllers/productController");
 
 const { protect, admin } = require("../middleware/authMiddleware");
+const upload = require("../middleware/uploadMiddleware");
 
-// ❌ DO NOT use protect/admin above this line
-
+// ================= PUBLIC ROUTES =================
 router.get("/", getProducts);
 router.get("/:id", getProductById);
-router.post("/", protect, admin, createProduct);
+
+// ================= ADMIN ROUTES =================
+router.post(
+  "/",
+  protect,
+  admin,
+  upload.single("image"), // ✅ REQUIRED
+  createProduct
+);
+
+router.put(
+  "/:id",
+  protect,
+  admin,
+  upload.single("image"), // ✅ REQUIRED
+  updateProduct
+);
+
+router.delete("/:id", protect, admin, deleteProduct);
 
 module.exports = router;

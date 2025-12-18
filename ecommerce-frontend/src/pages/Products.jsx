@@ -66,68 +66,56 @@ export default function Products() {
 
       {/* PRODUCTS SECTION */}
       <Box sx={{ p: 4 }}>
-        <Grid container spacing={4}>
-          {products.map((p) => (
-            <Grid item xs={12} sm={6} md={4} key={p._id}>
-              <Card
-                onClick={() => navigate(`/product/${p._id}`)}
-                sx={{
-                  cursor: "pointer",
-                  height: "100%",
-                  transition: "all 0.3s ease",
-                  "&:hover": {
-                    transform: "translateY(-6px)",
-                    boxShadow: 6
-                  }
-                }}
-              >
-                <CardMedia
-                  component="img"
-                  height="220"
-                  image={p.image}
-                  alt={p.name}
-                />
+       <Grid container spacing={4}>
+  {products.map((p) => (
+    <Grid size={{ xs: 12, sm: 6, md: 4 }} key={p._id}>
+      <Card
+        onClick={() => navigate(`/product/${p._id}`)}
+        sx={{
+          cursor: "pointer",
+          height: "100%",
+          transition: "all 0.3s ease",
+          "&:hover": {
+            transform: "translateY(-6px)",
+            boxShadow: 6
+          }
+        }}
+      >
+       <CardMedia
+  component="img"
+  height="220"
+  image={p.image || "/no-image.png"}
+  alt={p.name}
+/>
 
-                <CardContent>
-                  {/* Trust Badge */}
-                  <Typography
-                    variant="caption"
-                    color="secondary"
-                    sx={{ display: "block", mb: 1 }}
-                  >
-                    🌿 100% Natural
-                  </Typography>
 
-                  <Typography variant="h6">
-                    {p.name}
-                  </Typography>
+        <CardContent>
+          <Typography variant="caption" color="secondary" sx={{ mb: 1 }}>
+            🌿 100% Natural
+          </Typography>
 
-                  <Typography
-                    color="text.secondary"
-                    sx={{ mb: 1 }}
-                  >
-                    {p.description.slice(0, 70)}...
-                  </Typography>
+          <Typography variant="h6">{p.name}</Typography>
 
-                  <Typography fontWeight="bold">
-                    ₹{p.price}
-                  </Typography>
+          <Typography color="text.secondary" sx={{ mb: 1 }}>
+            {p.description?.slice(0, 70)}...
+          </Typography>
 
-                  <Button
-                    variant="contained"
-                    fullWidth
-                    sx={{ mt: 2 }}
-                    onClick={(e) =>
-                      addToCart(e, p._id)
-                    }
-                  >
-                    Add to Bag
-                  </Button>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
+          <Typography fontWeight="bold">₹{p.price}</Typography>
+
+          <Button
+            variant="contained"
+            fullWidth
+            sx={{ mt: 2 }}
+            onClick={(e) => addToCart(e, p._id)}
+          >
+            Add to Bag
+          </Button>
+        </CardContent>
+      </Card>
+    </Grid>
+  ))}
+</Grid>
+
       </Box>
     </Box>
   );

@@ -34,8 +34,6 @@ export default function AdminLayout() {
       </Drawer>
 
       <Box sx={{ flexGrow: 1, p: 4 }}>
-import AdminOrders from "../../pages/admin/AdminOrders";
-
         <Outlet />
       </Box>
     </Box>

@@ -1,9 +1,10 @@
 import { Box, AppBar, Toolbar, Typography } from "@mui/material";
+import { Outlet } from "react-router-dom";
 import AdminSidebar from "../components/AdminSidebar";
 
 const drawerWidth = 240;
 
-export default function AdminLayout({ children }) {
+export default function AdminLayout() {
   return (
     <Box sx={{ display: "flex" }}>
       {/* Top Bar */}
@@ -31,7 +32,7 @@ export default function AdminLayout({ children }) {
         }}
       >
         <Toolbar />
-        {children}
+        <Outlet /> {/* ✅ REQUIRED */}
       </Box>
     </Box>
   );

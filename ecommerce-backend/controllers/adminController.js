@@ -1,64 +1,50 @@
-const Order = require("../models/Order");
 const User = require("../models/User");
 const Product = require("../models/Product");
+const Order = require("../models/Order");
 
-// GET all orders
-exports.getAllOrders = async (req, res) => {
-  const orders = await Order.find()
-    .populate("user", "name email")
-    .populate("items.product", "name price");
+// ================= DASHBOARD STATS =================
+exports.getAdminStats = async (req, res) => {
+  try {
+    const users = await User.countDocuments();
+    const products = await Product.countDocuments();
+    const orders = await Order.countDocuments();
 
-  res.json(orders);
+    const revenueAgg = await Order.aggregate([
+      { $match: { isPaid: true } },
+      { $group: { _id: null, total: { $sum: "$totalPrice" } } }
+    ]);
+
+    res.json({
+      users,
+      products,
+      orders,
+      revenue: revenueAgg[0]?.total || 0
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Admin stats failed" });
+  }
 };
 
-// GET all users
+// ================= ALL USERS =================
 exports.getAllUsers = async (req, res) => {
   const users = await User.find().select("-password");
   res.json(users);
 };
 
-// DASHBOARD ANALYTICS
-exports.getDashboardStats = async (req, res) => {
-  const totalOrders = await Order.countDocuments();
-  const totalUsers = await User.countDocuments();
+// ================= ALL ORDERS =================
+exports.getAllOrders = async (req, res) => {
+  const orders = await Order.find()
+    .populate("user", "name email")
+    .sort({ createdAt: -1 });
 
-  const revenueData = await Order.aggregate([
-    {
-      $group: {
-        _id: null,
-        totalRevenue: { $sum: "$totalAmount" }
-      }
-    }
-  ]);
-
-  const totalRevenue =
-    revenueData.length > 0 ? revenueData[0].totalRevenue : 0;
-
-  res.json({
-    totalOrders,
-    totalUsers,
-    totalRevenue
-  });
+  res.json(orders);
 };
 
-// TOP SELLING PRODUCTS
+// ================= TOP PRODUCTS =================
 exports.getTopProducts = async (req, res) => {
-  const topProducts = await Order.aggregate([
-    { $unwind: "$items" },
-    {
-      $group: {
-        _id: "$items.product",
-        totalSold: { $sum: "$items.quantity" }
-      }
-    },
-    { $sort: { totalSold: -1 } },
-    { $limit: 5 }
-  ]);
-
-  const products = await Product.populate(topProducts, {
-    path: "_id",
-    select: "name price"
-  });
+  const products = await Product.find()
+    .sort({ sold: -1 })
+    .limit(5);
 
   res.json(products);
 };
