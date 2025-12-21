@@ -9,8 +9,8 @@ import {
   Snackbar
 } from "@mui/material";
 import { useParams, useNavigate } from "react-router-dom";
-import api from "../api/api";
-import { addToCart } from "../api/cartApi";
+import api from "../../api/api";
+import { addToCart } from "../../api/cartApi";
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -30,7 +30,7 @@ export default function ProductDetails() {
     try {
       await addToCart(product._id, quantity);
       setOpen(true);
-    } catch (err) {
+    } catch {
       navigate("/login");
     }
   };

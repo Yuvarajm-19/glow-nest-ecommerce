@@ -35,6 +35,7 @@ exports.getAllUsers = async (req, res) => {
 exports.getAllOrders = async (req, res) => {
   const orders = await Order.find()
     .populate("user", "name email")
+    .populate("items.product")
     .sort({ createdAt: -1 });
 
   res.json(orders);

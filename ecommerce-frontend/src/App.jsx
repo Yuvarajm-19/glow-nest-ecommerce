@@ -1,40 +1,46 @@
+// App.jsx
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 
-import Navbar from "./components/Navbar";
+import Navbar from "./components/common/Navbar"; // Fixed path
 
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+// Public pages
+import Login from "./pages/public/Login";
+import Register from "./pages/public/Register";
 import Products from "./pages/Products";
-import Cart from "./pages/Cart";
-import Orders from "./pages/Orders";
-import ProductDetails from "./pages/ProductDetails";
-import Checkout from "./pages/Checkout";
+import ProductDetails from "./pages/public/ProductDetails";
+import LandingPage from "./pages/public/LandingPage";
+
+// User protected pages
+import Cart from "./pages/user/Cart";
+import Orders from "./pages/user/Orders";
+import Checkout from "./pages/user/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
-import Profile from "./pages/Profile";
+import Profile from "./pages/user/Profile";
 import AddressBook from "./pages/AddressBook";
 
+// Admin pages
 import AdminLayout from "./components/admin/AdminLayout";
-
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminOrders from "./pages/admin/AdminOrders";
-import AddProduct from "./pages/admin/AddProduct";
-import EditProduct from "./pages/admin/EditProduct";
-import AdminProducts from "./pages/admin/AdminProducts";
+import AdminProducts from "./pages/admin/Products/AdminProducts";
+import AddProduct from "./pages/admin/Products/AddProduct";
+import EditProduct from "./pages/admin/Products/EditProduct";
 
-import { PrivateRoute, AdminRoute } from "./routes/ProtectedRoute";
-
+import { PrivateRoute } from "./routes/ProtectedRoute"; // Only need PrivateRoute
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        {/* Navbar shows on all non-admin pages */}
         <Navbar />
 
         <Routes>
           {/* Public routes */}
-          <Route path="/" element={<Products />} />
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/products" element={<Products />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/product/:id" element={<ProductDetails />} />
@@ -48,7 +54,6 @@ function App() {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/orders"
             element={
@@ -57,7 +62,6 @@ function App() {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/checkout"
             element={
@@ -66,7 +70,6 @@ function App() {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/order-success"
             element={
@@ -75,7 +78,6 @@ function App() {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/profile"
             element={
@@ -84,7 +86,6 @@ function App() {
               </PrivateRoute>
             }
           />
-
           <Route
             path="/addresses"
             element={
@@ -94,25 +95,19 @@ function App() {
             }
           />
 
-          {/* ✅ ADMIN ROUTES */}
-<Route
-  path="/admin"
-  element={
-    <AdminRoute>
-      <AdminLayout />
-    </AdminRoute>
-  }
->
-  <Route index element={<AdminDashboard />} />
-  <Route path="products" element={<AdminProducts />} />   {/* ✅ ADD */}
-  <Route path="products/:id/edit" element={<EditProduct />} />
-  <Route path="orders" element={<AdminOrders />} />
-  <Route path="users" element={<AdminUsers />} />
-  <Route path="add-product" element={<AddProduct />} />
-</Route>
+          {/* ✅ ADMIN ROUTES - Remove AdminRoute wrapper since AdminLayout handles auth */}
+          <Route path="/admin/*" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="products/add" element={<AddProduct />} />
+            <Route path="products/edit/:id" element={<EditProduct />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="users" element={<AdminUsers />} />
+          </Route>
 
-
-
+          {/* Optional: 404 page */}
+          <Route path="*" element={<div>404 - Page Not Found</div>} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

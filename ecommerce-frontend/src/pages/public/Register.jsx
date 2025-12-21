@@ -7,7 +7,7 @@ import {
   Paper
 } from "@mui/material";
 import { useState } from "react";
-import api from "../api/api";
+import api from "../../api/api";
 import { useNavigate, Link } from "react-router-dom";
 
 export default function Register() {

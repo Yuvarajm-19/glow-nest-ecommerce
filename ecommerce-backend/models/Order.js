@@ -24,13 +24,20 @@ const orderSchema = new mongoose.Schema(
         }
       }
     ],
+    address: {
+      fullName: String,
+      phone: String,
+      street: String,
+      city: String,
+      pincode: String
+    },
     totalAmount: {
       type: Number,
       required: true
     },
     orderStatus: {
       type: String,
-      enum: ["Placed", "Processing", "Shipped", "Delivered"],
+      enum: ["Placed", "Processing", "Shipped", "Delivered", "Cancelled"],
       default: "Placed"
     },
     paymentStatus: {

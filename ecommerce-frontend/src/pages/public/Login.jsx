@@ -7,8 +7,8 @@ import {
   Paper
 } from "@mui/material";
 import { useContext, useState } from "react";
-import { AuthContext } from "../context/AuthContext";
-import api from "../api/api";
+import { AuthContext } from "../../context/AuthContext";
+import api from "../../api/api";
 import { useNavigate, Link } from "react-router-dom";
 import { useLocation } from "react-router-dom";
 
