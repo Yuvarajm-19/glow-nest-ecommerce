@@ -1,4 +1,4 @@
-echo "# GlowNest Ecommerce Platform
+# GlowNest Ecommerce Platform
 
 ## 🛍️ Overview
 A full-stack ecommerce platform built with MERN stack.
